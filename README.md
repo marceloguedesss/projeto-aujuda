@@ -16,5 +16,3 @@ Este projeto foi excelente para que eu pudesse consolidar conceitos fundamentais
 # Como Rodar o Projeto
 
 Como o projeto foi desenvolvido em C, ele roda direto no terminal. 
-
-Espero que gostem :)
