@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <termios.h>
+#include <ctype.h>
 
 #define numMax_User 100
 #define numMax_Animal 100
@@ -140,6 +141,93 @@ void cadastrarUsuario() {
     }
 }
 
+// funcao auxiliar: verifica se 'termo' aparece dentro de 'texto',
+// ignorando maiúsculas/minúsculas (busca por aproximação)
+int contemIgnorandoCase(const char *texto, const char *termo) {
+    int texto_len = strlen(texto);
+    int termo_len = strlen(termo);
+
+    if (termo_len == 0) {
+        return 1; // termo vazio -> não restringe a busca
+    }
+
+    for (int i = 0; i <= texto_len - termo_len; i++) {
+        int igual = 1;
+        for (int j = 0; j < termo_len; j++) {
+            if (tolower((unsigned char)texto[i + j]) != tolower((unsigned char)termo[j])) {
+                igual = 0;
+                break;
+            }
+        }
+        if (igual) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void buscarAnimal() {
+    limparTela();
+
+    printf("\n============================================================\n");
+    printf("                     Bem-vindo às buscas!\n");
+    printf("\n============================================================\n");
+
+    if (total_Animais == 0) {
+        printf("\nAinda não há nenhum animal cadastrado no sistema.\n");
+        printf("Digite qualquer tecla para retornar.\n");
+        meu_getch();
+        return;
+    }
+
+    char especie_busca[tam_especie];
+    char raca_busca[tam_raca];
+    char cor_busca[tam_cor];
+    char local_busca[tam_local];
+
+    printf("Qual a espécie a ser procurada?\n ");
+    scanf(" %[^\n]", especie_busca);
+
+    printf("Qual a raça do animal?\n ");
+    scanf(" %[^\n]", raca_busca);
+
+    printf("Qual a cor do animal?\n ");
+    scanf(" %[^\n]", cor_busca);
+
+    printf("Qual local deseja buscar?\n ");
+    scanf(" %[^\n]", local_busca);
+
+    int encontrados = 0;
+
+    printf("\n============================================================\n");
+    printf("                     Resultados da busca\n");
+    printf("============================================================\n");
+
+    for (int i = 0; i < total_Animais; i++) {
+        if (contemIgnorandoCase(animais[i].especie, especie_busca) &&
+            contemIgnorandoCase(animais[i].raca, raca_busca) &&
+            contemIgnorandoCase(animais[i].cor, cor_busca) &&
+            contemIgnorandoCase(animais[i].local_Perdido, local_busca)) {
+
+            encontrados++;
+            printf("\n[%d] Nome: %s\n", encontrados, animais[i].nome_animal);
+            printf("    Espécie: %s\n", animais[i].especie);
+            printf("    Raça: %s\n", animais[i].raca);
+            printf("    Cor: %s\n", animais[i].cor);
+            printf("    Último local visto: %s\n", animais[i].local_Perdido);
+        }
+    }
+
+    if (encontrados == 0) {
+        printf("\nNenhum animal encontrado com esses critérios.\n");
+    } else {
+        printf("\nTotal encontrado: %d animal(is).\n", encontrados);
+    }
+
+    printf("\nDigite qualquer tecla para voltar ao menu.\n");
+    meu_getch();
+}
+
 int login() {
     char email [tam_email];
     char senha [tam_senha];
@@ -235,7 +323,7 @@ int main() {
     if (escolha2 == 1) {
         cadastrarAnimal();
     } else {
-    //FAZERRRR
+        buscarAnimal();
     }
 
     return 0;
